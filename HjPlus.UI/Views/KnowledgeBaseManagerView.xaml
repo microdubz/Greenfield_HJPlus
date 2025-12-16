@@ -1,0 +1,109 @@
+﻿<UserControl x:Class="HjPlus.UI.Views.KnowledgeBaseManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewmodels="clr-namespace:HjPlus.UI.ViewModels"
+             d:DataContext="{d:DesignInstance Type=viewmodels:KnowledgeBaseManagerViewModel}"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="📚 Tudásbázis Kezelő (Kódok)" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <TabControl Grid.Row="1">
+
+            <TabItem Header="Tevékenységek (YY)">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Header="Új Tevékenység" Padding="10" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Kód (YY):" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBox Text="{Binding NewActCode}" Width="50" Margin="0,0,15,0"/>
+
+                            <TextBlock Text="Megnevezés:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBox Text="{Binding NewActName}" Width="300" Margin="0,0,15,0"/>
+
+                            <Button Content="Hozzáadás" Command="{Binding AddActivityCommand}" Padding="15,5" Background="#007ACC" Foreground="White"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Activities}" AutoGenerateColumns="False" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Kód" Binding="{Binding Code, UpdateSourceTrigger=PropertyChanged}" Width="60" FontWeight="Bold"/>
+                            <DataGridTextColumn Header="Megnevezés" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                            <DataGridTextColumn Header="Csoport" Binding="{Binding Group, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+
+                            <DataGridTemplateColumn Width="100">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="💾" Command="{Binding DataContext.SaveActivityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                    CommandParameter="{Binding}" Margin="0,0,5,0" Background="LightGreen"/>
+                                            <Button Content="🗑️" Command="{Binding DataContext.DeleteActivityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                    CommandParameter="{Binding}" Background="#FFCCCC"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Részegységek (XXX-ZZ)">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <GroupBox Header="Új Részegység / Projekt Elem" Padding="10" Margin="0,0,0,10">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="XXX:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBox Text="{Binding NewCompPrefix}" Width="50" Margin="0,0,10,0"/>
+
+                            <TextBlock Text="ZZ:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBox Text="{Binding NewCompSuffix}" Width="40" Margin="0,0,15,0"/>
+
+                            <TextBlock Text="Megnevezés:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                            <TextBox Text="{Binding NewCompName}" Width="300" Margin="0,0,15,0"/>
+
+                            <Button Content="Hozzáadás" Command="{Binding AddComponentCommand}" Padding="15,5" Background="#007ACC" Foreground="White"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Components}" AutoGenerateColumns="False" CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="XXX" Binding="{Binding Prefix, UpdateSourceTrigger=PropertyChanged}" Width="60" FontWeight="Bold"/>
+                            <DataGridTextColumn Header="ZZ" Binding="{Binding Suffix, UpdateSourceTrigger=PropertyChanged}" Width="50" FontWeight="Bold"/>
+                            <DataGridTextColumn Header="Megnevezés" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+
+                            <DataGridTemplateColumn Width="100">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Content="💾" Command="{Binding DataContext.SaveComponentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                    CommandParameter="{Binding}" Margin="0,0,5,0" Background="LightGreen"/>
+                                            <Button Content="🗑️" Command="{Binding DataContext.DeleteComponentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                    CommandParameter="{Binding}" Background="#FFCCCC"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+        </TabControl>
+    </Grid>
+</UserControl>

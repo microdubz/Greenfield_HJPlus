@@ -1,0 +1,56 @@
+﻿<UserControl x:Class="HjPlus.UI.Views.HolidayManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewmodels="clr-namespace:HjPlus.UI.ViewModels"
+             d:DataContext="{d:DesignInstance Type=viewmodels:HolidayManagerViewModel}"
+             mc:Ignorable="d" 
+             d:DesignHeight="400" d:DesignWidth="600">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="📅 Ünnepnapok és Áthelyezett Munkanapok" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+
+        <GroupBox Grid.Row="1" Header="Új rögzítése" Padding="5" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal">
+                <DatePicker SelectedDate="{Binding SelectedDate}" Width="120" Margin="0,0,10,0"/>
+
+                <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                    <RadioButton Content="Ünnepnap (Nem dolgozunk)" IsChecked="{Binding IsWorkDayType, Converter={StaticResource InverseBoolConverter}}" GroupName="Type"/>
+                    <RadioButton Content="Munkanap (Pl. Szombat)" IsChecked="{Binding IsWorkDayType}" GroupName="Type"/>
+                </StackPanel>
+
+                <TextBox Text="{Binding Description}" Width="150" ToolTip="Megjegyzés" VerticalContentAlignment="Center" Margin="0,0,10,0"/>
+
+                <Button Content="Hozzáadás" Command="{Binding AddDateCommand}" Padding="10,5" Background="#007ACC" Foreground="White"/>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock Text="Év szűrése:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBox Text="{Binding FilterYear, UpdateSourceTrigger=PropertyChanged}" Width="60" VerticalContentAlignment="Center" FontWeight="Bold"/>
+
+                    <Button Content="🔄 Frissítés" Command="{Binding LoadDataCommand}" Margin="10,0,0,0" Padding="10,2"/>
+                </StackPanel>
+            </StackPanel>
+        </GroupBox>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding SpecialDates}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Dátum" Binding="{Binding Date, StringFormat=yyyy.MM.dd}" Width="100"/>
+                <DataGridCheckBoxColumn Header="Munkanap?" Binding="{Binding IsWorkDay}" Width="80"/>
+                <DataGridTextColumn Header="Leírás" Binding="{Binding Description}" Width="*"/>
+                <DataGridTemplateColumn Width="60">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <Button Content="Törlés" Command="{Binding DataContext.DeleteDateCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" Foreground="Red"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

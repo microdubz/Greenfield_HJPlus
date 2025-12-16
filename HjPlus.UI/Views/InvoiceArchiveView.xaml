@@ -1,0 +1,101 @@
+﻿<UserControl x:Class="HjPlus.UI.Views.InvoiceArchiveView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:viewmodels="clr-namespace:HjPlus.UI.ViewModels"
+             d:DataContext="{d:DesignInstance Type=viewmodels:InvoiceArchiveViewModel}"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="📂 Számla Archívum és Kereső" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <Border Grid.Row="1" Background="#F0F0F0" Padding="15" CornerRadius="5" Margin="0,0,0,20">
+            <WrapPanel Orientation="Horizontal">
+
+                <StackPanel Margin="0,0,20,10">
+                    <TextBlock Text="Projekt:" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding Projects}" SelectedItem="{Binding FilterProject}" DisplayMemberPath="Name" Width="200"/>
+                </StackPanel>
+                <StackPanel Margin="0,0,20,10">
+                    <TextBlock Text="Számlaszám:" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding FilterInvoiceNumber}" Width="120" ToolTip="Részlet is elég (pl. 154)"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,20,10">
+                    <TextBlock Text="Beszállító:" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <ComboBox ItemsSource="{Binding Suppliers}" SelectedItem="{Binding FilterSupplier}" DisplayMemberPath="Name" Width="150" 
+                              IsEditable="True" ToolTip="Kezdj el gépelni..."/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,10,10">
+                    <TextBlock Text="Dátumtól:" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <DatePicker SelectedDate="{Binding FilterDateFrom}" Width="100"/>
+                </StackPanel>
+
+                <StackPanel Margin="0,0,20,10">
+                    <TextBlock Text="Dátumig:" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <DatePicker SelectedDate="{Binding FilterDateTo}" Width="100"/>
+                </StackPanel>
+
+                <Button Content="🔍 Keresés" Command="{Binding SearchCommand}" Padding="20,5" Height="30" Margin="0,18,10,0" Background="#007ACC" Foreground="White" FontWeight="Bold"/>
+                <Button Content="❌ Törlés" Command="{Binding ClearFiltersCommand}" Padding="10,5" Height="30" Margin="0,18,0,0"/>
+            </WrapPanel>
+        </Border>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Invoices}" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                  GridLinesVisibility="Horizontal" HeadersVisibility="Column">
+            <DataGrid.Columns>
+
+                <DataGridTextColumn Header="Projekt" Binding="{Binding Project.Name, TargetNullValue='Általános'}" Width="180"/>
+                <DataGridTextColumn Header="Iktatószám" Binding="{Binding InternalSerialNumber}" Width="100" FontWeight="Bold" Foreground="#007ACC"/>
+                <DataGridTextColumn Header="Ügyintéző" Binding="{Binding AdministratorName}" Width="100"/>
+                
+                <DataGridTextColumn Header="Összeg" Binding="{Binding Amount}" Width="110" FontWeight="Bold" Foreground="#28A745">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="HorizontalAlignment" Value="Right"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Státusz" Binding="{Binding Currency}" Width="100" FontStyle="Italic"/>
+                <DataGridTextColumn Header="Beszállító" Binding="{Binding Supplier.Name}" Width="140"/>
+                <DataGridTextColumn Header="Dátum" Binding="{Binding InvoiceDate, StringFormat=yyyy.MM.dd.}" Width="90"/>
+
+                <DataGridTextColumn Header="Számlaszám" Binding="{Binding InvoiceNumber}" Width="100"/>
+                <DataGridTextColumn Header="Státusz" Binding="{Binding Status}" Width="100" FontStyle="Italic"/>
+                <DataGridTextColumn Header="Kipostázva" Binding="{Binding PostedDate, StringFormat=yyyy.MM.dd.}" Width="90"/>
+
+                <DataGridTemplateColumn Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button Content="Számla 📄" Command="{Binding DataContext.OpenInvoiceFileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                        CommandParameter="{Binding}" Margin="0,0,5,0" Padding="5,2" ToolTip="Eredeti PDF megnyitása"/>
+
+                                <Button Content="Betétlap 📝" Command="{Binding DataContext.OpenCoverSheetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                        CommandParameter="{Binding}" Padding="5,2" ToolTip="Generált Betétlap megnyitása"
+                                        IsEnabled="{Binding CoverSheetFileName, Converter={StaticResource InverseBoolConverter}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Border Grid.Row="3" Background="#333" Padding="15" Margin="0,10,0,0" CornerRadius="5">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <TextBlock Text="{Binding ResultCount, StringFormat='Találatok: {0} db'}" Foreground="White" FontSize="16" Margin="0,0,30,0" VerticalAlignment="Center"/>
+                <TextBlock Text="Összesen:" Foreground="#AAA" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                <TextBlock Text="{Binding TotalSum, StringFormat='{}{0:N0} Ft'}" Foreground="#4CAF50" FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

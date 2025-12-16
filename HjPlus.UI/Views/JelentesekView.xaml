@@ -1,0 +1,54 @@
+﻿<UserControl x:Class="HjPlus.UI.Views.JelentesekView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewmodels="clr-namespace:HjPlus.UI.ViewModels"
+             d:DataContext="{d:DesignInstance Type=viewmodels:JelentesekViewModel}"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="900">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="📄 Jelentés Feldolgozás" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <Border Grid.Row="1" Background="#F0F0F0" Padding="15" CornerRadius="5" Margin="0,0,0,20">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Év:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <TextBox Text="{Binding SelectedYear}" Width="60" Margin="0,0,20,0" VerticalContentAlignment="Center"/>
+
+                <TextBlock Text="Hét:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <TextBox Text="{Binding SelectedWeek}" Width="60" Margin="0,0,20,0" VerticalContentAlignment="Center"/>
+
+                <Button Content="📂 Excel Fájlok Importálása" Command="{Binding ImportFilesCommand}" 
+                        Background="#007ACC" Foreground="White" Padding="15,8" FontWeight="Bold" Margin="0,0,10,0"/>
+
+                <Button Content="🔄 Heti Adatok Betöltése (DB)" Command="{Binding LoadHistoryCommand}" Padding="15,8"/>
+            </StackPanel>
+        </Border>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding PreviewLogs}" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Név" Binding="{Binding Employee.Name}" Width="150"/>
+                <DataGridTextColumn Header="Tevékenység" Binding="{Binding Activity}" Width="150"/>
+                <DataGridTextColumn Header="Témakód" Binding="{Binding TopicCode}" Width="100"/>
+                <DataGridTextColumn Header="Óra" Binding="{Binding Hours}" Width="60"/>
+                <DataGridTextColumn Header="Leírás" Binding="{Binding Description}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StatusBar Grid.Row="3" Margin="0,10,0,0">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusMessage}"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right" Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <ProgressBar Width="100" Height="15" IsIndeterminate="True"/>
+            </StatusBarItem>
+        </StatusBar>
+    </Grid>
+</UserControl>
