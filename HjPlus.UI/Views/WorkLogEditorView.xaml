@@ -1,0 +1,84 @@
+﻿<UserControl x:Class="HjPlus.UI.Views.WorkLogEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewmodels="clr-namespace:HjPlus.UI.ViewModels"
+             d:DataContext="{d:DesignInstance Type=viewmodels:WorkLogEditorViewModel}"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="✏️ Munkaóra Napló (Szerkesztő)" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <Border Grid.Row="1" Background="#F0F0F0" Padding="15" CornerRadius="5" Margin="0,0,0,20">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Év:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <TextBox Text="{Binding FilterYear}" Width="60" Margin="0,0,20,0" VerticalContentAlignment="Center"/>
+
+                <TextBlock Text="Hét:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <TextBox Text="{Binding FilterWeek, TargetNullValue=''}" Width="60" Margin="0,0,20,0" VerticalContentAlignment="Center" ToolTip="Hagyd üresen az összes héthez"/>
+
+                <TextBlock Text="Dolgozó:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                <ComboBox ItemsSource="{Binding Employees}" SelectedItem="{Binding FilterEmployee}" DisplayMemberPath="Name" 
+                          Width="200" Margin="0,0,20,0" IsEditable="True"/>
+                <Button Content="🔍 Keresés / Frissítés" Command="{Binding SearchCommand}" 
+                        Background="#007ACC" Foreground="White" Padding="20,8" FontWeight="Bold"/>
+            </StackPanel>
+        </Border>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Logs}" SelectedItem="{Binding SelectedLog}" 
+                  AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Név" Binding="{Binding Employee.Name}" IsReadOnly="True" Width="150" Foreground="Gray"/>
+                <DataGridTextColumn Header="Hét" Binding="{Binding WeekNumber}" IsReadOnly="True" Width="50" Foreground="Gray"/>
+
+                <DataGridTextColumn Header="Óra" 
+                                    Binding="{Binding Hours, UpdateSourceTrigger=PropertyChanged}" 
+                                    Width="60" FontWeight="Bold"/>
+
+                <DataGridTextColumn Header="Témakód" 
+                                Binding="{Binding TopicCode, UpdateSourceTrigger=PropertyChanged}" 
+                                Width="100"/>
+
+                <DataGridTextColumn Header="Megnevezés (Auto)" 
+                                Binding="{Binding TopicCode, Converter={StaticResource CodeToDescriptionConverter}}" 
+                                IsReadOnly="True" 
+                                Width="250" 
+                                Foreground="#007ACC"
+                                FontStyle="Italic"/>
+
+                <DataGridTextColumn Header="Tevékenység" 
+                                    Binding="{Binding Activity, UpdateSourceTrigger=PropertyChanged}" 
+                                    Width="150"/>
+
+                <DataGridTextColumn Header="Leírás" 
+                                    Binding="{Binding Description, UpdateSourceTrigger=PropertyChanged}" 
+                                    Width="*"/>
+
+                <DataGridTemplateColumn Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="💾" ToolTip="Módosítás mentése" 
+                                        Command="{Binding DataContext.SaveChangesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                        CommandParameter="{Binding}" 
+                                        Margin="0,0,5,0" Padding="5,2" Background="LightGreen"/>
+
+                                <Button Content="🗑️" ToolTip="Bejegyzés törlése" 
+                                        Command="{Binding DataContext.DeleteLogCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                        CommandParameter="{Binding}" 
+                                        Padding="5,2" Background="#FFCCCC" Foreground="Red"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,52 @@
+﻿<UserControl x:Class="HjPlus.UI.Views.WeeksInMonthsManagerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:viewmodels="clr-namespace:HjPlus.UI.ViewModels"
+             d:DataContext="{d:DesignInstance Type=viewmodels:WeeksInMonthsManagerViewModel}"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="1000">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="📅 Heti/Havi Súlyozás Kezelő" Grid.Row="0" FontSize="24" FontWeight="Bold" Margin="0,0,0,20"/>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,15">
+            <TextBlock Text="Év kiválasztása:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBox Text="{Binding SelectedYear, UpdateSourceTrigger=PropertyChanged}" Width="80" VerticalContentAlignment="Center"/>
+
+            <Button Content="⚙️ Automatikus Generálás" Command="{Binding GenerateAllocationsCommand}" Margin="30,0,10,0" Padding="15,5" Background="Orange" Foreground="White" ToolTip="Törli az év meglévő adatait, és újraszámolja a hetek hónapra eső arányait."/>
+        </StackPanel>
+
+        <DataGrid Grid.Row="2" ItemsSource="{Binding Allocations}" AutoGenerateColumns="False" IsReadOnly="False"
+                  CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Év" Binding="{Binding Year}" IsReadOnly="True" Width="60" Foreground="Gray"/>
+                <DataGridTextColumn Header="Hét" Binding="{Binding WeekNumber}" IsReadOnly="True" Width="60" Foreground="Gray"/>
+                <DataGridTextColumn Header="Hónap" Binding="{Binding Month}" IsReadOnly="True" Width="70" Foreground="Gray"/>
+
+                <DataGridTextColumn Header="Arány" Binding="{Binding Weight, StringFormat=P0}" Width="100" FontWeight="Bold"/>
+
+                <DataGridTextColumn Header="Megjegyzés" IsReadOnly="True" Width="*">
+                    <DataGridTextColumn.Binding>
+                        <MultiBinding Converter="{StaticResource WeekAllocationToMonthNameConverter}">
+                            <Binding Path="Month"/>
+
+                            <Binding Path="Weight"/>
+
+                        </MultiBinding>
+                    </DataGridTextColumn.Binding>
+                </DataGridTextColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <Button Content="💾 Manuális Változások Mentése" Grid.Row="3" HorizontalAlignment="Right" Command="{Binding SaveChangesCommand}" 
+                Padding="20,10" Margin="0,20,0,0" Background="Green" Foreground="White" FontWeight="Bold"/>
+    </Grid>
+</UserControl>
